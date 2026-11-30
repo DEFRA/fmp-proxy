@@ -62,4 +62,21 @@ describe('restrictEsriOperations', () => {
   it('throws not found for an unsupported operation', () => {
     expect(() => run(FEATURE_SERVICE_PATHS, { path: 'FeatureServer/uploads/register' })).toThrow('Unsupported operation')
   })
+
+  it('rejects pbf format for vector tile service root', () => {
+    expect(() => run(VECTOR_TILE_PATHS, {}, { f: 'pbf' })).toThrow('Format pbf only allowed for tile requests')
+  })
+
+  it('rejects pbf format for vector tile resources', () => {
+    expect(() => run(VECTOR_TILE_PATHS, { path: 'resources/sprites/sprite@2x.json' }, { f: 'pbf' })).toThrow('Format pbf only allowed for tile requests')
+  })
+
+  it('rejects pbf format for vector tile styles', () => {
+    expect(() => run(VECTOR_TILE_PATHS, { path: 'styles/root.json' }, { f: 'pbf' })).toThrow('Format pbf only allowed for tile requests')
+  })
+
+  it('allows pbf format for actual tile requests', () => {
+    const { result } = run(VECTOR_TILE_PATHS, { path: 'tile/5/10/12.pbf' }, { f: 'pbf' })
+    expect(result).toBe(h.continue)
+  })
 })
