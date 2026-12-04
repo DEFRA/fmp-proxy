@@ -1,4 +1,4 @@
-const https = require('https')
+const https = require('node:https')
 const Wreck = require('@hapi/wreck')
 
 // Upstreams (ArcGIS, OS) close idle keep-alive connections, so reusing one gives "socket hang up" (ECONNRESET) and a 502.

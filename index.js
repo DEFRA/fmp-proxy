@@ -1,5 +1,5 @@
 require('./server/config/environment')
-const { EventEmitter } = require('events')
+const { EventEmitter } = require('node:events')
 const Wreck = require('@hapi/wreck')
 
 // Wreck wraps upstream connection failures as a generic "Client request error", so log the real cause here
