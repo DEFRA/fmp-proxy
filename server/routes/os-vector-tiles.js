@@ -1,4 +1,5 @@
 const { getOsToken } = require('../services/getOsToken')
+const { upstreamProxyOptions } = require('../services/upstreamProxyOptions')
 const { safeProxyRequest } = require('../services/safeProxyRequest')
 const { logDebug } = require('../services/logDebug')
 
@@ -33,6 +34,7 @@ module.exports = {
     handler: {
       proxy: {
         passThrough: true,
+        ...upstreamProxyOptions,
         mapUri: buildVectorTilesUri
       }
     }
