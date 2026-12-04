@@ -16,10 +16,17 @@ const isSafePath = (path) => !path || !UNSAFE_PATH.test(path)
 
 // Rejects traversal, absolute/scheme-relative destinations and control characters in the path
 // Rejects html (or any unexpected) response formats, as upstream html pages embed the token in links
-// Removes caller supplied credentials so only the server-side ones are ever sent upstream
+// Rejects differently cased variants of the f parameter
+// Removes caller supplied credentials (any casing of token) so only the server-side ones are ever sent upstream
 const safeProxyRequest = (request, h) => {
   if (!isSafePath(request.params.path)) {
     throw Boom.badRequest('Invalid path')
+  }
+
+  // The upstream may treat parameter names case-insensitively, so F=pbf must not slip past the f checks
+  const queryKeys = Object.keys(request.query)
+  if (queryKeys.some(key => key !== 'f' && key.toLowerCase() === 'f')) {
+    throw Boom.badRequest('Unsupported format')
   }
 
   const format = request.query.f
@@ -28,7 +35,7 @@ const safeProxyRequest = (request, h) => {
   }
 
   [...CREDENTIAL_HEADERS, ...NON_FORWARDED_HEADERS].forEach(header => delete request.headers[header])
-  delete request.query.token
+  queryKeys.filter(key => key.toLowerCase() === 'token').forEach(key => delete request.query[key])
 
   return h.continue
 }
