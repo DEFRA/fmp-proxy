@@ -4,6 +4,7 @@ const { logDebug } = require('./logDebug')
 const { getEsriTileName } = require('./getEsriTileName')
 const { safeProxyRequest } = require('./safeProxyRequest')
 const { restrictEsriOperations } = require('./restrictEsriOperations')
+const { validateEsriResponse } = require('./validateEsriResponse')
 
 // According to Google AI - these are the definitive list of potential vector tile query parameters:
 // f:String (json, pjson) - Response formatting for service root and metadata.
@@ -50,7 +51,8 @@ const createEsriProxyRoute = ({
             const { token } = await getEsriToken()
             targetUrl.searchParams.set('token', token)
             return { uri: targetUrl.toString() }
-          }
+          },
+          onResponse: validateEsriResponse
         }
       }
     }

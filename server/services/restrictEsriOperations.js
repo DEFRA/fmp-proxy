@@ -18,13 +18,24 @@ const TILE_PATH_PREFIX = 'tile/'
 
 const isAllowedEsriPath = (allowedPaths, path) => allowedPaths.some(pattern => pattern.test(path))
 
-// With no f parameter ArcGIS answers with its HTML directory page, which embeds the access token in its links
+// With no f parameter ArcGIS answers with its HTML directory page, which embeds the access token in its links.
+// Additionally, f=pbf should only be allowed on actual tile requests (/tile/...), not on service root or resources.
 const restrictEsriOperations = (allowedPaths) => (request, h) => {
   const path = request.params.path || ''
   if (!isAllowedEsriPath(allowedPaths, path)) {
     throw Boom.notFound('Unsupported operation')
   }
-  if (request.query.f === undefined && !path.startsWith(TILE_PATH_PREFIX)) {
+
+  const format = request.query.f
+  const isTilePath = path.startsWith(TILE_PATH_PREFIX)
+
+  // For vector tiles, restrict pbf format to actual tile requests only.
+  // This prevents ArcGIS returning HTML Services Directory pages containing embedded tokens.
+  if (allowedPaths === VECTOR_TILE_PATHS && format === 'pbf' && !isTilePath) {
+    throw Boom.badRequest('Format pbf only allowed for tile requests')
+  }
+
+  if (format === undefined && !isTilePath) {
     request.query.f = 'json'
   }
   return h.continue
