@@ -32,6 +32,8 @@ describe('esri-tiles route', () => {
     '/esri-tiles/flood-zones/..%09/..%09/x?f=json',
     '/esri-tiles/flood-zones/..%0a/..%0a/x',
     '/esri-tiles/flood-zones?f=html',
+    '/esri-tiles/flood-zones?F=pbf',
+    '/esri-tiles/flood-zones/tile/0/0/0.pbf?F=json',
     '/esri-tiles/flood-zones/exportTiles?f=json',
     '/esri-tiles/flood-zones/exportTiles/jobs/abc?f=json',
     '/esri-tiles/flood-zones/jobs/abc?f=json',
