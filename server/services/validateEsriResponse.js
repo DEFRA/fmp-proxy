@@ -8,11 +8,11 @@ const SAFE_CONTENT_TYPES = {
 }
 
 // Collect all safe types
-const ALL_SAFE_TYPES = [
+const ALL_SAFE_TYPES = new Set([
   ...SAFE_CONTENT_TYPES.json,
   ...SAFE_CONTENT_TYPES.pbf,
   ...SAFE_CONTENT_TYPES.image
-]
+])
 
 const readBody = async (stream) => {
   const chunks = []
@@ -24,7 +24,9 @@ const readBody = async (stream) => {
 
 // Scrub ArcGIS token from response body as defense-in-depth
 const scrubTokenFromBody = (body, token) => {
-  if (!body || !token) return body
+  if (!body || !token) {
+    return body
+  }
   // Remove token from URLs: ...?...&token=<TOKEN>&...
   // Remove from JSON object: "token":"<TOKEN>" or token: <TOKEN>,
   const tokenPattern = new RegExp(token, 'g')
@@ -55,7 +57,7 @@ const validateEsriResponse = async (err, res, request, h) => {
 
   // For non-binary responses, optionally validate they're one of our expected types
   // Allow through but log if unexpected
-  if (!ALL_SAFE_TYPES.includes(mimeType)) {
+  if (!ALL_SAFE_TYPES.has(mimeType)) {
     console.warn('validateEsriResponse: unexpected content type', {
       path: request.path,
       contentType: mimeType,
