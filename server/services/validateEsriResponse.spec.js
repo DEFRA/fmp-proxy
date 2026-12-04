@@ -86,10 +86,13 @@ describe('validateEsriResponse', () => {
         .rejects.toThrow('Invalid response format from upstream service')
     })
 
-    it('should allow non-HTML responses', async () => {
+    it.each([
+      ['application/json'],
+      ['application/json;charset=utf-8']
+    ])('should allow non-HTML responses with content-type %s', async (contentType) => {
       const mockResponse = createMockResponse()
       const h = createHapiMock(mockResponse)
-      const res = createAsyncIterableRes('application/json', JSON.stringify({ data: 'test' }))
+      const res = createAsyncIterableRes(contentType, JSON.stringify({ data: 'test' }))
 
       const result = await validateEsriResponse(null, res, { path: '/test' }, h)
 
@@ -135,17 +138,6 @@ describe('validateEsriResponse', () => {
           yield Buffer.from(JSON.stringify({ data: 'test' }))
         }
       }
-
-      const result = await validateEsriResponse(null, res, { path: '/test' }, h)
-
-      expect(result).toBeDefined()
-      expect(result._statusCode).toBe(200)
-    })
-
-    it('should allow non-HTML responses with charset parameter', async () => {
-      const mockResponse = createMockResponse()
-      const h = createHapiMock(mockResponse)
-      const res = createAsyncIterableRes('application/json;charset=utf-8', JSON.stringify({ data: 'test' }))
 
       const result = await validateEsriResponse(null, res, { path: '/test' }, h)
 
