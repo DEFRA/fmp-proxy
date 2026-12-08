@@ -100,6 +100,34 @@ describe('validateEsriResponse', () => {
       expect(result._statusCode).toBe(200)
     })
 
+    it('should redact tokens while keeping JSON valid', async () => {
+      const mockResponse = createMockResponse()
+      const h = createHapiMock(mockResponse)
+      const payload = { token: 'abc.def-1', url: 'https://x/y?f=json&token=abc.def-1', n: 1 }
+      const res = createAsyncIterableRes('application/json', JSON.stringify(payload))
+
+      const result = await validateEsriResponse(null, res, { path: '/test' }, h)
+
+      const parsed = JSON.parse(result.body)
+      expect(parsed.token).toBe('REDACTED')
+      expect(parsed.url).toBe('https://x/y?f=json&token=REDACTED')
+      expect(parsed.n).toBe(1)
+    })
+
+    it.each(['gzip', 'deflate', 'br'])('should decode %s compressed JSON responses', async (encoding) => {
+      const zlib = require('zlib')
+      const compress = { gzip: zlib.gzipSync, deflate: zlib.deflateSync, br: zlib.brotliCompressSync }[encoding]
+      const mockResponse = createMockResponse()
+      const h = createHapiMock(mockResponse)
+      const res = createAsyncIterableRes('application/json', '')
+      res.headers['content-encoding'] = encoding
+      res[Symbol.asyncIterator] = async function * () { yield compress(JSON.stringify({ data: 'test' })) }
+
+      const result = await validateEsriResponse(null, res, { path: '/test' }, h)
+
+      expect(JSON.parse(result.body)).toEqual({ data: 'test' })
+    })
+
     it('should console.warn for unexpected content types', async () => {
       const mockResponse = createMockResponse()
       const h = createHapiMock(mockResponse)

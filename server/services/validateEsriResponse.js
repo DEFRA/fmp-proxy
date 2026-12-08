@@ -1,3 +1,4 @@
+const zlib = require('node:zlib')
 const Boom = require('@hapi/boom')
 
 // Expected content types for different response formats
@@ -14,12 +15,27 @@ const ALL_SAFE_TYPES = new Set([
   ...SAFE_CONTENT_TYPES.image
 ])
 
-const readBody = async (stream) => {
+const decompress = (buffer, encoding) => {
+  switch ((encoding || '').trim().toLowerCase()) {
+    case 'gzip':
+    case 'x-gzip':
+      return zlib.gunzipSync(buffer)
+    case 'deflate':
+      return zlib.inflateSync(buffer)
+    case 'br':
+      return zlib.brotliDecompressSync(buffer)
+    default:
+      return buffer
+  }
+}
+
+// The upstream may compress the body (accept-encoding is forwarded), so decode it before reading as text
+const readBody = async (stream, encoding) => {
   const chunks = []
   for await (const chunk of stream) {
     chunks.push(Buffer.from(chunk))
   }
-  return Buffer.concat(chunks).toString('utf8')
+  return decompress(Buffer.concat(chunks), encoding).toString('utf8')
 }
 
 // Scrub ArcGIS token from response body as defense-in-depth
@@ -68,10 +84,12 @@ const validateEsriResponse = async (err, res, request, h) => {
   // For JSON responses, scrub any tokens as defense-in-depth
   if (mimeType.includes('json')) {
     try {
-      const body = await readBody(res)
+      const body = await readBody(res, res.headers['content-encoding'])
       // Get the token that was used for this request (if available from request context)
       // For now, we do general token pattern scrubbing
-      const scrubbed = body.replace(/(["\s])token["\s]*[:=]["\s]*([A-Za-z0-9_.-]+)/g, 'REDACTED')
+      const scrubbed = body
+        .replace(/("token"\s*:\s*")[^"]*(")/g, '$1REDACTED$2')
+        .replace(/([?&]token=)[^&"\s\\]+/g, '$1REDACTED')
 
       const response = h.response(scrubbed).code(res.statusCode).passThrough(true)
       response.header('content-type', res.headers['content-type'])
