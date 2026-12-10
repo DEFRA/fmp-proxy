@@ -1,3 +1,6 @@
+const { config } = require('../config')
+const gotenburgUri = config.gotenburg.uri
+
 module.exports = [
   {
     method: 'POST',
@@ -10,7 +13,7 @@ module.exports = [
       handler: {
         proxy: {
           // TODO: add this path to the config
-          uri: 'http://localhost:3000/forms/chromium/convert/html',
+          uri: `${gotenburgUri}/forms/chromium/convert/html`,
           passThrough: true
         },
       }
