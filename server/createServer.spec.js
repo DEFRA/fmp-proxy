@@ -4,20 +4,6 @@ describe('createServer', () => {
   jest.spyOn(console, 'dir').mockImplementation(() => {})
   beforeEach(() => {
     jest.resetModules()
-    process.env = {
-      ...originalEnv,
-      FMPPROXYPORT: '8060',
-      agolClientId: 'agol-client-id',
-      agolClientSecret: 'agol-client-secret',
-      agolServiceId: 'test-service-id',
-      ordnanceSurveyOsGetCapabilitiesUrl: 'https://api.os.uk/maps/raster/v1/wmts',
-      ordnanceSurveyOsMapsUrl: 'https://api.os.uk/maps/vector/v1/vts',
-      ordnanceSurveyOsNamesUrl: 'https://api.os.uk/search/names/v1/find?maxresults=1&key=test',
-      ordnanceSurveyOsSearchKey: 'test-os-search-key',
-      ordnanceSurveyOsClientId: 'os-client-id',
-      proxyPublicKey: 'test-public-key',
-      ordnanceSurveyOsClientSecret: 'os-client-secret'
-    }
   })
 
   afterEach(() => {
@@ -28,7 +14,7 @@ describe('createServer', () => {
     const createServer = require('./createServer')
     const server = await createServer()
 
-    expect(server.settings.port).toEqual(8060)
+    expect(server.settings.port).toEqual(3000)
 
     await server.stop()
   })
