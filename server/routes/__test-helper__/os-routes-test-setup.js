@@ -16,17 +16,6 @@ const setupOsRouteTests = () => {
     jest.doMock('dotenv', () => ({
       config: jest.fn()
     }))
-
-    process.env = {
-      ENV: 'test',
-      FMPPROXYPORT: '8060',
-      agolServiceId: 'test-service-id',
-      agolClientId: 'test-agol-client-id',
-      agolClientSecret: 'test-agol-client-secret',
-      ordnanceSurveyOsClientId: 'os-client-id',
-      proxyPublicKey: 'test-public-key',
-      ordnanceSurveyOsClientSecret: 'os-client-secret'
-    }
   })
 
   afterEach(() => {

@@ -4,29 +4,16 @@ describe('logDebug', () => {
   let dirSpy
 
   beforeEach(() => {
-    process.env = {
-      ...originalEnv,
-      FMPPROXYPORT: '8060',
-      agolClientId: 'agol-client-id',
-      agolClientSecret: 'agol-client-secret',
-      agolServiceId: 'test-service-id',
-      ordnanceSurveyOsGetCapabilitiesUrl: 'https://api.os.uk/maps/raster/v1/wmts',
-      ordnanceSurveyOsMapsUrl: 'https://api.os.uk/maps/vector/v1/vts',
-      ordnanceSurveyOsNamesUrl: 'https://api.os.uk/search/names/v1/find?maxresults=1&key=test',
-      ordnanceSurveyOsSearchKey: 'test-os-search-key',
-      ordnanceSurveyOsClientId: 'os-client-id',
-      proxyPublicKey: 'test-public-key',
-      ordnanceSurveyOsClientSecret: 'os-client-secret',
-      OS_TOKEN_URL: 'https://api.os.uk/oauth2/token/v1',
-      ESRI_TOKEN_DURATION_MINUTES: '120'
-    }
     jest.resetModules()
+    process.env = { ...originalEnv }
     logSpy = jest.spyOn(console, 'log').mockImplementation(() => {})
     dirSpy = jest.spyOn(console, 'dir').mockImplementation(() => {})
   })
 
   afterEach(() => {
     process.env = originalEnv
+    delete process.env.PROXY_DEBUG
+    delete process.env.PROXY_DEBUG_FILTER
     jest.restoreAllMocks()
   })
 
