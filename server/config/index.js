@@ -12,7 +12,7 @@ const schema = Joi.object({
   proxyPublicKey: Joi.string().min(1).required(),
   debug: Joi.boolean().default(false),
   debugFilter: Joi.array().items(Joi.string().valid(...debugFilterValues)),
-  gotenburg: Joi.object({
+  gotenberg: Joi.object({
     uri: Joi.string().uri().required()
   }).required(),
   agol: Joi.object({
@@ -43,8 +43,8 @@ const buildConfig = (env = process.env) => {
     proxyPublicKey: env.proxyPublicKey,
     debug: env.PROXY_DEBUG === 'true',
     debugFilter,
-    gotenburg: {
-      uri: env.GOTENBURG_URI
+    gotenberg: {
+      uri: env.GOTENBERG_URI
     },
     agol: {
       clientId: env.agolClientId,

@@ -1,13 +1,13 @@
 const { config } = require('../config')
-const gotenburgUri = config.gotenburg.uri
+const gotenbergUri = config.gotenberg.uri
 // MAX_PAYLOAD_BYTES will need to be higher
 // this is JUST enough to get a specific example to work
 // but first we need to calculate a sensible upper limit
 const MAX_PAYLOAD_BYTES = 4000000
-const targetUri = `${gotenburgUri}/forms/chromium/convert/html`
+const targetUri = `${gotenbergUri}/forms/chromium/convert/html`
 
 const logRequestReceived = (request, h) => {
-  console.log('gotenburg: request received', {
+  console.log('gotenberg: request received', {
     method: request.method,
     path: request.path,
     contentType: request.headers['content-type'],
@@ -20,15 +20,15 @@ const logRequestReceived = (request, h) => {
 }
 
 const logUpstreamRequest = (req) => {
-  console.log('gotenburg: forwarding to upstream', { method: req.method, uri: targetUri })
+  console.log('gotenberg: forwarding to upstream', { method: req.method, uri: targetUri })
 }
 
 const handleUpstreamResponse = (err, res, request, h) => {
   if (err) {
-    console.log('gotenburg: upstream error', { uri: targetUri, message: err.message, code: err.code })
+    console.log('gotenberg: upstream error', { uri: targetUri, message: err.message, code: err.code })
     throw err
   }
-  console.log('gotenburg: upstream responded', {
+  console.log('gotenberg: upstream responded', {
     uri: targetUri,
     statusCode: res.statusCode,
     contentType: res.headers?.['content-type']
@@ -39,9 +39,9 @@ const handleUpstreamResponse = (err, res, request, h) => {
 module.exports = [
   {
     method: 'POST',
-    path: '/gotenburg',
+    path: '/gotenberg',
     options: {
-      description: 'gotenburg server proxy',
+      description: 'gotenberg server proxy',
       payload: {
         maxBytes: MAX_PAYLOAD_BYTES
       },
