@@ -1,9 +1,6 @@
 const { config } = require('../config')
 const gotenbergUri = config.gotenberg.uri
-// MAX_PAYLOAD_BYTES will need to be higher
-// this is JUST enough to get a specific example to work
-// but first we need to calculate a sensible upper limit
-const MAX_PAYLOAD_BYTES = 4000000
+const MAX_PAYLOAD_BYTES = 40000000
 const targetUri = `${gotenbergUri}/forms/chromium/convert/html`
 
 const logRequestReceived = (request, h) => {
