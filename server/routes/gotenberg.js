@@ -3,33 +3,18 @@ const gotenbergUri = config.gotenberg.uri
 const MAX_PAYLOAD_BYTES = 40000000
 const targetUri = `${gotenbergUri}/forms/chromium/convert/html`
 
-const logRequestReceived = (request, h) => {
-  console.log('gotenberg: request received', {
-    method: request.method,
-    path: request.path,
-    contentType: request.headers['content-type'],
-    contentLength: request.headers['content-length'],
-    hasFmpCookie: Boolean(request.state?.fmp),
-    origin: request.headers.origin,
-    forwardedFor: request.headers['x-forwarded-for']
-  })
-  return h.continue
-}
-
-const logUpstreamRequest = (req) => {
-  console.log('gotenberg: forwarding to upstream', { method: req.method, uri: targetUri })
-}
-
-const handleUpstreamResponse = (err, res, request, h) => {
+const handleUpstreamResponse = (err, res) => {
   if (err) {
     console.log('gotenberg: upstream error', { uri: targetUri, message: err.message, code: err.code })
     throw err
   }
-  console.log('gotenberg: upstream responded', {
-    uri: targetUri,
-    statusCode: res.statusCode,
-    contentType: res.headers?.['content-type']
-  })
+  if (res.statusCode >= 400) {
+    console.log('gotenberg: upstream returned an error status', {
+      uri: targetUri,
+      statusCode: res.statusCode,
+      contentType: res.headers?.['content-type']
+    })
+  }
   return res
 }
 
@@ -42,14 +27,10 @@ module.exports = [
       payload: {
         maxBytes: MAX_PAYLOAD_BYTES
       },
-      ext: {
-        onPreAuth: { method: logRequestReceived }
-      },
       handler: {
         proxy: {
           uri: targetUri,
           passThrough: true,
-          onRequest: logUpstreamRequest,
           onResponse: handleUpstreamResponse
         }
       }
