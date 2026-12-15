@@ -1,6 +1,7 @@
 const { config } = require('../config')
 const gotenbergUri = config.gotenberg.uri
 const MAX_PAYLOAD_BYTES = 40000000
+const HTTP_BAD_REQUEST = 400
 const targetUri = `${gotenbergUri}/forms/chromium/convert/html`
 
 const handleUpstreamResponse = (err, res) => {
@@ -8,7 +9,7 @@ const handleUpstreamResponse = (err, res) => {
     console.log('gotenberg: upstream error', { uri: targetUri, message: err.message, code: err.code })
     throw err
   }
-  if (res.statusCode >= 400) {
+  if (res.statusCode >= HTTP_BAD_REQUEST) {
     console.log('gotenberg: upstream returned an error status', {
       uri: targetUri,
       statusCode: res.statusCode,
