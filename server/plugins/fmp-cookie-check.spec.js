@@ -22,17 +22,6 @@ describe('fmp-cookie-check', () => {
     keys = generateKeys()
     process.env = {
       ...originalEnv,
-      ENV: 'test',
-      FMPPROXYPORT: '8060',
-      agolClientId: 'agol-client-id',
-      agolClientSecret: 'agol-client-secret',
-      agolServiceId: 'test-service-id',
-      ordnanceSurveyOsGetCapabilitiesUrl: '',
-      ordnanceSurveyOsMapsUrl: 'https://api.os.uk/maps/vector/v1/vts',
-      ordnanceSurveyOsNamesUrl: 'https://api.os.uk/search/names/v1/find',
-      ordnanceSurveyOsSearchKey: '',
-      ordnanceSurveyOsClientId: 'os-client-id',
-      ordnanceSurveyOsClientSecret: 'os-client-secret',
       proxyPublicKey: keys.publicKey
     }
     server = await require('../createServer')()

@@ -11,7 +11,7 @@ describe('esri-tiles route', () => {
     const { upstream } = esriTestVariables.validateEsriRoute(response)
 
     expect(upstream.origin).toBe('https://tiles.arcgis.com')
-    expect(upstream.pathname).toBe('/tiles/test-service-id/arcgis/rest/services/Flood_Zones_2_and_3_Rivers_and_Sea_NON_PRODUCTION/VectorTileServer/tile/0/0/0.pbf')
+    expect(upstream.pathname).toBe('/tiles/replace-with-agol-service-id/arcgis/rest/services/Flood_Zones_2_and_3_Rivers_and_Sea_NON_PRODUCTION/VectorTileServer/tile/0/0/0.pbf')
     expect(upstream.searchParams.getAll('token')).toEqual(['server-esri-token'])
   })
 

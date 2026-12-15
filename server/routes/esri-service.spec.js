@@ -11,7 +11,7 @@ describe('esri-service route', () => {
     const { upstream } = esriTestVariables.validateEsriRoute(response)
 
     expect(upstream.origin).toBe('https://services1.arcgis.com')
-    expect(upstream.pathname).toBe('/test-service-id/arcgis/rest/services/Statutory_Main_River_Map/FeatureServer/0/query')
+    expect(upstream.pathname).toBe('/replace-with-agol-service-id/arcgis/rest/services/Statutory_Main_River_Map/FeatureServer/0/query')
     expect(upstream.searchParams.get('f')).toBe('json')
     expect(upstream.searchParams.get('outFields')).toBe('OBJECTID')
     expect(upstream.searchParams.getAll('token')).toEqual(['server-esri-token'])
