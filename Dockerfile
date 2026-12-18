@@ -30,6 +30,9 @@ RUN set -xe \
   && rm -rf /var/cache/apk/* \
   && mkdir -p /home/node/app
 
+# npm is not used at runtime; removing it drops its bundled vulnerable packages
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+
 WORKDIR /home/node/app
 
 # The webpack bundle is self-contained, so node_modules is not needed at runtime
