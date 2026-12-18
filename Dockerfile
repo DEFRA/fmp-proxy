@@ -1,4 +1,4 @@
-ARG PARENT_VERSION=3.2.4-node24.22.1
+ARG PARENT_VERSION=3.2.13-node24.24.0
 
 FROM defradigital/node:${PARENT_VERSION} AS build
 
