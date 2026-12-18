@@ -13,6 +13,11 @@ RUN npm ci --ignore-scripts --include dev
 COPY --chown=root:root ./webpack.config.js ./index.js ./
 COPY --chown=root:root ./server ./server
 
+# Replaces the placeholder version.js, which webpack then bundles into the build
+ARG BUILD_VERSION=v0.0.0-0-g0000000
+ARG GIT_COMMIT=0
+RUN printf "module.exports = { version: '%s', revision: '%s' }\n" "$BUILD_VERSION" "$GIT_COMMIT" > ./version.js
+
 RUN npm run build
 
 FROM defradigital/node:${PARENT_VERSION} AS production
